@@ -88,17 +88,22 @@ class _AppCtxGlobals:
         .. versionchanged:: 3.2
             Triggers registered cleanup callbacks when popping resources.
         """
-        # Run any registered cleanup callback for this resource
-        cleanups = self.__dict__.get('_cleanups')
+        value = self.__dict__.pop(name, _sentinel)
+
+        if value is _sentinel:
+            if default is _sentinel:
+                raise KeyError(name)
+
+            return default
+
+        # Run any registered cleanup callback for this resource.
+        cleanups = self.__dict__.get("_cleanups")
+
         if cleanups:
             callback = cleanups.pop(name, None)
-        else:
-            callback = None
 
-        value = self.__dict__.pop(name, default)
-
-        if callback is not None:
-            callback(value)
+            if callback is not None:
+                callback(value)
 
         return value
 

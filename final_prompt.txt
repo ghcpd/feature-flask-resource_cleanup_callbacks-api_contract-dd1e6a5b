@@ -1,0 +1,57 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_goldeneye_21hmu01a/repo  (read & edit files here)
+- Docker container: bugbash-c101e625  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading Flask to the latest version, `g.pop()` no longer raises a `KeyError` when the key doesn't exist and no default value is provided.
+
+I have some middleware-style code in my app that pops request-scoped resources from `g` during teardown, and I use the `KeyError` to detect whether a resource was actually created during that request:
+
+```python
+from flask import g
+
+def cleanup_resource(e=None):
+    try:
+        res = g.pop('my_resource')
+        res.release()
+    except KeyError:
+        pass  # resource wasn't allocated this request
+```
+
+After the upgrade, the `except KeyError` branch never executes anymore. Instead `g.pop('my_resource')` returns some kind of weird sentinel-looking object when the key doesn't exist, rather than raising. This means my cleanup code tries to call `.release()` on this object and blows up with an `AttributeError` about `release`.
+
+This used to work exactly like `dict.pop()` — calling without a default would raise `KeyError` on missing keys. Now it seems like it always returns something, which completely breaks the contract.
+
+I'm running Python 3.12 on Ubuntu 22.04. Not sure if this is related to some recent context handling refactor or maybe a Python version incompatibility? Everything was fine on the previous Flask release.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-c101e625 bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_goldeneye_21hmu01a/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-c101e625 bash -c "cd /repo && python3 -m pytest tests/test_appctx.py::test_app_ctx_globals_methods -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_goldeneye_21hmu01a/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_goldeneye_21hmu01a/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-c101e625 bash -c "cd /repo && python3 -m pytest tests/test_appctx.py::test_app_ctx_globals_methods -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_goldeneye_21hmu01a/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
