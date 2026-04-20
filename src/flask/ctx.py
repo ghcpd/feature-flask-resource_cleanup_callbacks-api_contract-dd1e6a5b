@@ -95,7 +95,10 @@ class _AppCtxGlobals:
         else:
             callback = None
 
-        value = self.__dict__.pop(name, default)
+        if default is _sentinel:
+            value = self.__dict__.pop(name)
+        else:
+            value = self.__dict__.pop(name, default)
 
         if callback is not None:
             callback(value)
