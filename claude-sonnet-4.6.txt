@@ -1,0 +1,899 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `e6a69ceb-631a-47d0-a056-9112495cd938`  
+> - **Started:** 4/20/2026, 7:05:37 AM  
+> - **Duration:** 1m 10s  
+> - **Exported:** 4/20/2026, 7:06:48 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_cad4d656.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_cad4d656.txt.**
+
+/tmp/prompt_cad4d656.txt
+
+<details>
+<summary>58 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/flask
+7. - Local repo: /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo  (read & edit files here)
+8. - Docker container: bugbash-63647528  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading Flask to the latest version, `g.pop()` no longer raises a `KeyError` when the key doesn't exist and no default value is provided.
+12. 
+13. I have some middleware-style code in my app that pops request-scoped resources from `g` during teardown, and I use the `KeyError` to detect whether a resource was actually created during that request:
+14. 
+15. ```python
+16. from flask import g
+17. 
+18. def cleanup_resource(e=None):
+19.     try:
+20.         res = g.pop('my_resource')
+21.         res.release()
+22.     except KeyError:
+23.         pass  # resource wasn't allocated this request
+24. ```
+25. 
+26. After the upgrade, the `except KeyError` branch never executes anymore. Instead `g.pop('my_resource')` returns some kind of weird sentinel-looking object when the key doesn't exist, rather than raising. This means my cleanup code tries to call `.release()` on this object and blows up with an `AttributeError` about `release`.
+27. 
+28. This used to work exactly like `dict.pop()` — calling without a default would raise `KeyError` on missing keys. Now it seems like it always returns something, which completely breaks the contract.
+29. 
+30. I'm running Python 3.12 on Ubuntu 22.04. Not sure if this is related to some recent context handling refactor or maybe a Python version incompatibility? Everything was fine on the previous Flask release.
+31. 
+32. ## Setup (if needed)
+33. ```bash
+34. docker exec bugbash-63647528 bash -c "cd /repo && pip install -e '.[dev]'"
+35. ```
+36. 
+37. ## Testing
+38. Files are bind-mounted — edits in /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo are immediately visible
+39. in the container. No sync step is needed.
+40. ```bash
+41. docker exec bugbash-63647528 bash -c "cd /repo && python3 -m pytest tests/test_appctx.py::test_app_ctx_globals_methods -xvs"
+42. ```
+43. 
+44. ## Workflow
+45. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo.
+46.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+47. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+48. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo.
+49. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+50.    docker exec bugbash-63647528 bash -c "cd /repo && python3 -m pytest tests/test_appctx.py::test_app_ctx_globals_methods -xvs"
+51. 5. **Iterate** until all tests pass.
+52. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo && git diff` to output the final patch.
+53. 
+54. IMPORTANT:
+55. - Only modify files necessary to fix the bug.
+56. - Do NOT refactor or change unrelated code.
+57. - Ensure ALL existing tests still pass.
+58.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src.**
+
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src
+
+```
+flask
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo**
+
+"src/flask/*.py" in /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo
+
+<details>
+<summary>18 matches</summary>
+
+```
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/typing.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/app.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/config.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/signals.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/helpers.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/blueprints.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/globals.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/debughelpers.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/wrappers.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/logging.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/cli.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/sessions.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/templating.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/ctx.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/__main__.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/__init__.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/views.py
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/testing.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask**
+
+"def pop" (/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask)
+
+```
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/ctx.py:79:    def pop(self, name: str, default: t.Any = _sentinel) -> t.Any:
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/ctx.py:475:    def pop(self, exc: BaseException | None = None) -> None:
+```
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/ctx.py
+
+<details>
+<summary>570 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import contextvars
+4. import typing as t
+5. from functools import update_wrapper
+6. from types import TracebackType
+7. 
+8. from werkzeug.exceptions import HTTPException
+9. from werkzeug.routing import MapAdapter
+10. 
+11. from . import typing as ft
+12. from .globals import _cv_app
+13. from .helpers import _CollectErrors
+14. from .signals import appcontext_popped
+15. from .signals import appcontext_pushed
+16. 
+17. if t.TYPE_CHECKING:
+18.     import typing_extensions as te
+19.     from _typeshed.wsgi import WSGIEnvironment
+20. 
+21.     from .app import Flask
+22.     from .sessions import SessionMixin
+23.     from .wrappers import Request
+24. 
+25. 
+26. # a singleton sentinel value for parameter defaults
+27. _sentinel = object()
+28. 
+29. 
+30. class _AppCtxGlobals:
+31.     """A plain object. Used as a namespace for storing data during an
+32.     application context.
+33. 
+34.     Creating an app context automatically creates this object, which is
+35.     made available as the :data:`.g` proxy.
+36. 
+37.     .. describe:: 'key' in g
+38. 
+39.         Check whether an attribute is present.
+40. 
+41.         .. versionadded:: 0.10
+42. 
+43.     .. describe:: iter(g)
+44. 
+45.         Return an iterator over the attribute names.
+46. 
+47.         .. versionadded:: 0.10
+48.     """
+49. 
+50.     # Define attr methods to let mypy know this is a namespace object
+51.     # that has arbitrary attributes.
+52. 
+53.     def __getattr__(self, name: str) -> t.Any:
+54.         try:
+55.             return self.__dict__[name]
+56.         except KeyError:
+57.             raise AttributeError(name) from None
+58. 
+59.     def __setattr__(self, name: str, value: t.Any) -> None:
+60.         self.__dict__[name] = value
+61. 
+62.     def __delattr__(self, name: str) -> None:
+63.         try:
+64.             del self.__dict__[name]
+65.         except KeyError:
+66.             raise AttributeError(name) from None
+67. 
+68.     def get(self, name: str, default: t.Any | None = None) -> t.Any:
+69.         """Get an attribute by name, or a default value. Like
+70.         :meth:`dict.get`.
+71. 
+72.         :param name: Name of attribute to get.
+73.         :param default: Value to return if the attribute is not present.
+74. 
+75.         .. versionadded:: 0.10
+76.         """
+77.         return self.__dict__.get(name, default)
+78. 
+79.     def pop(self, name: str, default: t.Any = _sentinel) -> t.Any:
+80.         """Get and remove an attribute by name, optionally running a
+81.         registered cleanup callback. Like :meth:`dict.pop`.
+82. 
+83.         :param name: Name of attribute to pop.
+84.         :param default: Value to return if the attribute is not present,
+85.             instead of raising a ``KeyError``.
+86. 
+87.         .. versionadded:: 0.11
+88.         .. versionchanged:: 3.2
+89.             Triggers registered cleanup callbacks when popping resources.
+90.         """
+91.         # Run any registered cleanup callback for this resource
+92.         cleanups = self.__dict__.get('_cleanups')
+93.         if cleanups:
+94.             callback = cleanups.pop(name, None)
+95.         else:
+96.             callback = None
+97. 
+98.         value = self.__dict__.pop(name, default)
+99. 
+100.         if callback is not None:
+101.             callback(value)
+102. 
+103.         return value
+104. 
+105.     def setdefault(self, name: str, default: t.Any = None) -> t.Any:
+106.         """Get the value of an attribute if it is present, otherwise
+107.         set and return a default value. Like :meth:`dict.setdefault`.
+108. 
+109.         :param name: Name of attribute to get.
+110.         :param default: Value to set and return if the attribute is not
+111.             present.
+112. 
+113.         .. versionadded:: 0.11
+114.         """
+115.         return self.__dict__.setdefault(name, default)
+116. 
+117.     def register_cleanup(self, name: str, callback: t.Callable[[t.Any], None]) -> None:
+118.         """Register a cleanup callback for a named resource. The callback
+119.         will be invoked with the resource value when :meth:`pop` is called
+120.         for the given name.
+121. 
+122.         :param name: Name of the resource attribute.
+123.         :param callback: A callable that accepts the resource value and
+124.             performs cleanup (e.g., closing a connection).
+125. 
+126.         .. versionadded:: 3.2
+127.         """
+128.         cleanups = self.__dict__.get('_cleanups')
+129.         if cleanups is None:
+130.             cleanups = {}
+131.             self.__dict__['_cleanups'] = cleanups
+132.         cleanups[name] = callback
+133. 
+134.     def __contains__(self, item: str) -> bool:
+135.         return item in self.__dict__ and item != '_cleanups'
+136. 
+137.     def __iter__(self) -> t.Iterator[str]:
+138.         return (k for k in self.__dict__ if k != '_cleanups')
+139. 
+140.     def __repr__(self) -> str:
+141.         ctx = _cv_app.get(None)
+142.         if ctx is not None:
+143.             return f"<flask.g of '{ctx.app.name}'>"
+144.         return object.__repr__(self)
+145. 
+146. 
+147. def after_this_request(
+148.     f: ft.AfterRequestCallable[t.Any],
+149. ) -> ft.AfterRequestCallable[t.Any]:
+150.     """Decorate a function to run after the current request. The behavior is the
+151.     same as :meth:`.Flask.after_request`, except it only applies to the current
+152.     request, rather than every request. Therefore, it must be used within a
+153.     request context, rather than during setup.
+154. 
+155.     .. code-block:: python
+156. 
+157.         @app.route("/")
+158.         def index():
+159.             @after_this_request
+160.             def add_header(response):
+161.                 response.headers["X-Foo"] = "Parachute"
+162.                 return response
+163. 
+164.             return "Hello, World!"
+165. 
+166.     .. versionadded:: 0.9
+167.     """
+168.     ctx = _cv_app.get(None)
+169. 
+170.     if ctx is None or not ctx.has_request:
+171.         raise RuntimeError(
+172.             "'after_this_request' can only be used when a request"
+173.             " context is active, such as in a view function."
+174.         )
+175. 
+176.     ctx._after_request_functions.append(f)
+177.     return f
+178. 
+179. 
+180. F = t.TypeVar("F", bound=t.Callable[..., t.Any])
+181. 
+182. 
+183. def copy_current_request_context(f: F) -> F:
+184.     """Decorate a function to run inside the current request context. This can
+185.     be used when starting a background task, otherwise it will not see the app
+186.     and request objects that were active in the parent.
+187. 
+188.     .. warning::
+189. 
+190.         Due to the following caveats, it is often safer (and simpler) to pass
+191.         the data you need when starting the task, rather than using this and
+192.         relying on the context objects.
+193. 
+194.     In order to avoid execution switching partially though reading data, either
+195.     read the request body (access ``form``, ``json``, ``data``, etc) before
+196.     starting the task, or use a lock. This can be an issue when using threading,
+197.     but shouldn't be an issue when using greenlet/gevent or asyncio.
+198. 
+199.     If the task will access ``session``, be sure to do so in the parent as well
+200.     so that the ``Vary: cookie`` header will be set. Modifying ``session`` in
+201.     the task should be avoided, as it may execute after the response cookie has
+202.     already been written.
+203. 
+204.     .. code-block:: python
+205. 
+206.         import gevent
+207.         from flask import copy_current_request_context
+208. 
+209.         @app.route('/')
+210.         def index():
+211.             @copy_current_request_context
+212.             def do_some_work():
+213.                 # do some work here, it can access flask.request or
+214.                 # flask.session like you would otherwise in the view function.
+215.                 ...
+216.             gevent.spawn(do_some_work)
+217.             return 'Regular response'
+218. 
+219.     .. versionadded:: 0.10
+220.     """
+221.     ctx = _cv_app.get(None)
+222. 
+223.     if ctx is None:
+224.         raise RuntimeError(
+225.             "'copy_current_request_context' can only be used when a"
+226.             " request context is active, such as in a view function."
+227.         )
+228. 
+229.     ctx = ctx.copy()
+230. 
+231.     def wrapper(*args: t.Any, **kwargs: t.Any) -> t.Any:
+232.         with ctx:
+233.             return ctx.app.ensure_sync(f)(*args, **kwargs)
+234. 
+235.     return update_wrapper(wrapper, f)  # type: ignore[return-value]
+236. 
+237. 
+238. def has_request_context() -> bool:
+239.     """Test if an app context is active and if it has request information.
+240. 
+241.     .. code-block:: python
+242. 
+243.         from flask import has_request_context, request
+244. 
+245.         if has_request_context():
+246.             remote_addr = request.remote_addr
+247. 
+248.     If a request context is active, the :data:`.request` and :data:`.session`
+249.     context proxies will available and ``True``, otherwise ``False``. You can
+250.     use that to test the data you use, rather than using this function.
+251. 
+252.     .. code-block:: python
+253. 
+254.         from flask import request
+255. 
+256.         if request:
+257.             remote_addr = request.remote_addr
+258. 
+259.     .. versionadded:: 0.7
+260.     """
+261.     return (ctx := _cv_app.get(None)) is not None and ctx.has_request
+262. 
+263. 
+264. def has_app_context() -> bool:
+265.     """Test if an app context is active. Unlike :func:`has_request_context`
+266.     this can be true outside a request, such as in a CLI command.
+267. 
+268.     .. code-block:: python
+269. 
+270.         from flask import has_app_context, g
+271. 
+272.         if has_app_context():
+273.             g.cached_data = ...
+274. 
+275.     If an app context is active, the :data:`.g` and :data:`.current_app` context
+276.     proxies will available and ``True``, otherwise ``False``. You can use that
+277.     to test the data you use, rather than using this function.
+278. 
+279.         from flask import g
+280. 
+281.         if g:
+282.             g.cached_data = ...
+283. 
+284.     .. versionadded:: 0.9
+285.     """
+286.     return _cv_app.get(None) is not None
+287. 
+288. 
+289. class AppContext:
+290.     """An app context contains information about an app, and about the request
+291.     when handling a request. A context is pushed at the beginning of each
+292.     request and CLI command, and popped at the end. The context is referred to
+293.     as a "request context" if it has request information, and an "app context"
+294.     if not.
+295. 
+296.     Do not use this class directly. Use :meth:`.Flask.app_context` to create an
+297.     app context if needed during setup, and :meth:`.Flask.test_request_context`
+298.     to create a request context if needed during tests.
+299. 
+300.     When the context is popped, it will evaluate all the teardown functions
+301.     registered with :meth:`~flask.Flask.teardown_request` (if handling a
+302.     request) then :meth:`.Flask.teardown_appcontext`.
+303. 
+304.     When using the interactive debugger, the context will be restored so
+305.     ``request`` is still accessible. Similarly, the test client can preserve the
+306.     context after the request ends. However, teardown functions may already have
+307.     closed some resources such as database connections, and will run again when
+308.     the restored context is popped.
+309. 
+310.     :param app: The application this context represents.
+311.     :param request: The request data this context represents.
+312.     :param session: The session data this context represents. If not given,
+313.         loaded from the request on first access.
+314. 
+315.     .. versionchanged:: 3.2
+316.         Merged with ``RequestContext``. The ``RequestContext`` alias will be
+317.         removed in Flask 4.0.
+318. 
+319.     .. versionchanged:: 3.2
+320.         A combined app and request context is pushed for every request and CLI
+321.         command, rather than trying to detect if an app context is already
+322.         pushed.
+323. 
+324.     .. versionchanged:: 3.2
+325.         The session is loaded the first time it is accessed, rather than when
+326.         the context is pushed.
+327.     """
+328. 
+329.     def __init__(
+330.         self,
+331.         app: Flask,
+332.         *,
+333.         request: Request | None = None,
+334.         session: SessionMixin | None = None,
+335.     ) -> None:
+336.         self.app = app
+337.         """The application represented by this context. Accessed through
+338.         :data:`.current_app`.
+339.         """
+340. 
+341.         self.g: _AppCtxGlobals = app.app_ctx_globals_class()
+342.         """The global data for this context. Accessed through :data:`.g`."""
+343. 
+344.         self.url_adapter: MapAdapter | None = None
+345.         """The URL adapter bound to the request, or the app if not in a request.
+346.         May be ``None`` if binding failed.
+347.         """
+348. 
+349.         self._request: Request | None = request
+350.         self._session: SessionMixin | None = session
+351.         self._flashes: list[tuple[str, str]] | None = None
+352.         self._after_request_functions: list[ft.AfterRequestCallable[t.Any]] = []
+353. 
+354.         try:
+355.             self.url_adapter = app.create_url_adapter(self._request)
+356.         except HTTPException as e:
+357.             if self._request is not None:
+358.                 self._request.routing_exception = e
+359. 
+360.         self._cv_token: contextvars.Token[AppContext] | None = None
+361.         """The previous state to restore when popping."""
+362. 
+363.         self._push_count: int = 0
+364.         """Track nested pushes of this context. Cleanup will only run once the
+365.         original push has been popped.
+366.         """
+367. 
+368.     @classmethod
+369.     def from_environ(cls, app: Flask, environ: WSGIEnvironment, /) -> te.Self:
+370.         """Create an app context with request data from the given WSGI environ.
+371. 
+372.         :param app: The application this context represents.
+373.         :param environ: The request data this context represents.
+374.         """
+375.         request = app.request_class(environ)
+376.         request.json_module = app.json
+377.         return cls(app, request=request)
+378. 
+379.     @property
+380.     def has_request(self) -> bool:
+381.         """True if this context was created with request data."""
+382.         return self._request is not None
+383. 
+384.     def copy(self) -> te.Self:
+385.         """Create a new context with the same data objects as this context. See
+386.         :func:`.copy_current_request_context`.
+387. 
+388.         .. versionchanged:: 1.1
+389.             The current session data is used instead of reloading the original data.
+390. 
+391.         .. versionadded:: 0.10
+392.         """
+393.         return self.__class__(
+394.             self.app,
+395.             request=self._request,
+396.             session=self._session,
+397.         )
+398. 
+399.     @property
+400.     def request(self) -> Request:
+401.         """The request object associated with this context. Accessed through
+402.         :data:`.request`. Only available in request contexts, otherwise raises
+403.         :exc:`RuntimeError`.
+404.         """
+405.         if self._request is None:
+406.             raise RuntimeError("There is no request in this context.")
+407. 
+408.         return self._request
+409. 
+410.     def _get_session(self) -> SessionMixin:
+411.         """Open the session if it is not already open for this request context."""
+412.         if self._request is None:
+413.             raise RuntimeError("There is no request in this context.")
+414. 
+415.         if self._session is None:
+416.             si = self.app.session_interface
+417.             self._session = si.open_session(self.app, self.request)
+418. 
+419.             if self._session is None:
+420.                 self._session = si.make_null_session(self.app)
+421. 
+422.         return self._session
+423. 
+424.     @property
+425.     def session(self) -> SessionMixin:
+426.         """The session object associated with this context. Accessed through
+427.         :data:`.session`. Only available in request contexts, otherwise raises
+428.         :exc:`RuntimeError`. Accessing this sets :attr:`.SessionMixin.accessed`.
+429.         """
+430.         session = self._get_session()
+431.         session.accessed = True
+432.         return session
+433. 
+434.     def match_request(self) -> None:
+435.         """Apply routing to the current request, storing either the matched
+436.         endpoint and args, or a routing exception.
+437.         """
+438.         try:
+439.             result = self.url_adapter.match(return_rule=True)  # type: ignore[union-attr]
+440.         except HTTPException as e:
+441.             self._request.routing_exception = e  # type: ignore[union-attr]
+442.         else:
+443.             self._request.url_rule, self._request.view_args = result  # type: ignore[union-attr]
+444. 
+445.     def push(self) -> None:
+446.         """Push this context so that it is the active context. If this is a
+447.         request context, calls :meth:`match_request` to perform routing with
+448.         the context active.
+449. 
+450.         Typically, this is not used directly. Instead, use a ``with`` block
+451.         to manage the context.
+452. 
+453.         In some situations, such as streaming or testing, the context may be
+454.         pushed multiple times. It will only trigger matching and signals if it
+455.         is not currently pushed.
+456.         """
+457.         self._push_count += 1
+458. 
+459.         if self._cv_token is not None:
+460.             return
+461. 
+462.         self._cv_token = _cv_app.set(self)
+463.         appcontext_pushed.send(self.app, _async_wrapper=self.app.ensure_sync)
+464. 
+465.         if self._request is not None:
+466.             # Open the session at the moment that the request context is available.
+467.             # This allows a custom open_session method to use the request context.
+468.             self._get_session()
+469. 
+470.             # Match the request URL after loading the session, so that the
+471.             # session is available in custom URL converters.
+472.             if self.url_adapter is not None:
+473.                 self.match_request()
+474. 
+475.     def pop(self, exc: BaseException | None = None) -> None:
+476.         """Pop this context so that it is no longer the active context. Then
+477.         call teardown functions and signals.
+478. 
+479.         Typically, this is not used directly. Instead, use a ``with`` block
+480.         to manage the context.
+481. 
+482.         This context must currently be the active context, otherwise a
+483.         :exc:`RuntimeError` is raised. In some situations, such as streaming or
+484.         testing, the context may have been pushed multiple times. It will only
+485.         trigger cleanup once it has been popped as many times as it was pushed.
+486.         Until then, it will remain the active context.
+487. 
+488.         :param exc: An unhandled exception that was raised while the context was
+489.             active. Passed to teardown functions.
+490. 
+491.         .. versionchanged:: 0.9
+492.             Added the ``exc`` argument.
+493.         """
+494.         if self._cv_token is None:
+495.             raise RuntimeError(f"Cannot pop this context ({self!r}), it is not pushed.")
+496. 
+497.         ctx = _cv_app.get(None)
+498. 
+499.         if ctx is None or self._cv_token is None:
+500.             raise RuntimeError(
+501.                 f"Cannot pop this context ({self!r}), there is no active context."
+502.             )
+503. 
+504.         if ctx is not self:
+505.             raise RuntimeError(
+506.                 f"Cannot pop this context ({self!r}), it is not the active"
+507.                 f" context ({ctx!r})."
+508.             )
+509. 
+510.         self._push_count -= 1
+511. 
+512.         if self._push_count > 0:
+513.             return
+514. 
+515.         collect_errors = _CollectErrors()
+516. 
+517.         if self._request is not None:
+518.             with collect_errors:
+519.                 self.app.do_teardown_request(self, exc)
+520. 
+521.             with collect_errors:
+522.                 self._request.close()
+523. 
+524.         with collect_errors:
+525.             self.app.do_teardown_appcontext(self, exc)
+526. 
+527.         _cv_app.reset(self._cv_token)
+528.         self._cv_token = None
+529. 
+530.         with collect_errors:
+531.             appcontext_popped.send(self.app, _async_wrapper=self.app.ensure_sync)
+532. 
+533.         collect_errors.raise_any("Errors during context teardown")
+534. 
+535.     def __enter__(self) -> te.Self:
+536.         self.push()
+537.         return self
+538. 
+539.     def __exit__(
+540.         self,
+541.         exc_type: type[BaseException] | None,
+542.         exc_value: BaseException | None,
+543.         tb: TracebackType | None,
+544.     ) -> None:
+545.         self.pop(exc_value)
+546. 
+547.     def __repr__(self) -> str:
+548.         if self._request is not None:
+549.             return (
+550.                 f"<{type(self).__name__} {id(self)} of {self.app.name},"
+551.                 f" {self.request.method} {self.request.url!r}>"
+552.             )
+553. 
+554.         return f"<{type(self).__name__} {id(self)} of {self.app.name}>"
+555. 
+556. 
+557. def __getattr__(name: str) -> t.Any:
+558.     import warnings
+559. 
+560.     if name == "RequestContext":
+561.         warnings.warn(
+562.             "'RequestContext' has merged with 'AppContext', and will be removed"
+563.             " in Flask 4.0. Use 'AppContext' instead.",
+564.             DeprecationWarning,
+565.             stacklevel=2,
+566.         )
+567.         return AppContext
+568. 
+569.     raise AttributeError(name)
+570.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### 💬 Copilot
+
+Found the bug. In `_AppCtxGlobals.pop()`, when no default is given, `_sentinel` is passed to `self.__dict__.pop(name, default)`, which returns `_sentinel` instead of raising `KeyError`. The fix: when no default was provided, call `self.__dict__.pop(name)` without a default to let it raise `KeyError` naturally.
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/ctx.py
+
+```
+File /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo/src/flask/ctx.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `bash`
+
+**Run the targeted test**
+
+$ docker exec bugbash-63647528 bash -c "cd /repo && python3 -m pytest tests/test_appctx.py::test_app_ctx_globals_methods -xvs"
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_appctx.py::test_app_ctx_globals_methods PASSED
+
+============================== 1 passed in 0.04s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### 💬 Copilot
+
+Test passes. Let me also run the full test suite for `test_appctx.py` to ensure nothing is broken:
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `bash`
+
+**Run full appctx tests**
+
+$ docker exec bugbash-63647528 bash -c "cd /repo && python3 -m pytest tests/test_appctx.py -x --tb=short 2>&1 | tail -20"
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collected 15 items
+
+tests/test_appctx.py ...............                                     [100%]
+
+============================== 15 passed in 0.05s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### 💬 Copilot
+
+All 15 tests pass. Here's the final patch:
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-sonnet-4.6_jlz_c5rc/repo && git diff
+
+<details>
+<summary>15 lines</summary>
+
+```diff
+diff --git a/src/flask/ctx.py b/src/flask/ctx.py
+index 5953493..641cbf9 100644
+--- a/src/flask/ctx.py
++++ b/src/flask/ctx.py
+@@ -95,7 +95,10 @@ class _AppCtxGlobals:
+         else:
+             callback = None
+ 
+-        value = self.__dict__.pop(name, default)
++        if default is _sentinel:
++            value = self.__dict__.pop(name)
++        else:
++            value = self.__dict__.pop(name, default)
+ 
+         if callback is not None:
+             callback(value)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 10s</sub>
+
+### 💬 Copilot
+
+**Root cause**: `_AppCtxGlobals.pop()` always passed `default` (which is `_sentinel` when no default is given) to `self.__dict__.pop(name, default)`. This caused it to return `_sentinel` instead of raising `KeyError` when the key was missing.
+
+**Fix**: When `default is _sentinel` (no default provided), call `self.__dict__.pop(name)` without a fallback, restoring the `dict.pop()` contract of raising `KeyError` on missing keys.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
