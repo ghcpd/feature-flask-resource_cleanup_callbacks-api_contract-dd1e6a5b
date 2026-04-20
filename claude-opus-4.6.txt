@@ -1,0 +1,439 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `fb243d62-157d-4802-a84f-27e181883310`  
+> - **Started:** 4/20/2026, 7:05:37 AM  
+> - **Duration:** 45s  
+> - **Exported:** 4/20/2026, 7:06:23 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_041b5674.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `bash`
+
+**Read task instructions**
+
+$ cat /tmp/prompt_041b5674.txt
+
+<details>
+<summary>45 lines</summary>
+
+````
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo  (read & edit files here)
+- Docker container: bugbash-5d0469ab  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading Flask to the latest version, `g.pop()` no longer raises a `KeyError` when the key doesn't exist and no default value is provided.
+
+I have some middleware-style code in my app that pops request-scoped resources from `g` during teardown, and I use the `KeyError` to detect whether a resource was actually created during that request:
+
+```python
+from flask import g
+
+def cleanup_resource(e=None):
+    try:
+        res = g.pop('my_resource')
+        res.release()
+    except KeyError:
+        pass  # resource wasn't allocated this request
+```
+
+After the upgrade, the `except KeyError` branch never executes anymore. Instead `g.pop('my_resource')` returns some kind of weird sentinel-looking object when the key doesn't exist, rather than raising. This means my cleanup code tries to call `.release()` on this object and blows up with an `AttributeError` about `release`.
+
+This used to work exactly like `dict.pop()` — calling without a default would raise `KeyError` on missing keys. Now it seems like it always returns something, which completely breaks the contract.
+
+I'm running Python 3.12 on Ubuntu 22.04. Not sure if this is related to some recent context handling refactor or maybe a Python version incompatibility? Everything was fine on the previous Flask release.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-5d0469ab bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-5d0469ab bash -c "cd /repo && python3 -m pytest tests/test_appctx.py::test_app_ctx_globals_methods -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-5d0469ab bash -c "cd /repo && python3 -m pytest tests/test_appctx.py::test_app_ctx_globals_methods -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
+<exited with exit code 0>
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `bash`
+
+**List source files**
+
+$ cd /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo && find src -type f -name "*.py" | head -30
+
+<details>
+<summary>25 lines</summary>
+
+```
+src/flask/wrappers.py
+src/flask/debughelpers.py
+src/flask/globals.py
+src/flask/blueprints.py
+src/flask/typing.py
+src/flask/logging.py
+src/flask/config.py
+src/flask/helpers.py
+src/flask/signals.py
+src/flask/sansio/blueprints.py
+src/flask/sansio/scaffold.py
+src/flask/sansio/app.py
+src/flask/ctx.py
+src/flask/templating.py
+src/flask/sessions.py
+src/flask/cli.py
+src/flask/__init__.py
+src/flask/__main__.py
+src/flask/views.py
+src/flask/testing.py
+src/flask/app.py
+src/flask/json/provider.py
+src/flask/json/tag.py
+src/flask/json/__init__.py
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo/src**
+
+"def pop" (/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo/src)
+
+```
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo/src/flask/ctx.py:79:    def pop(self, name: str, default: t.Any = _sentinel) -> t.Any:
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo/src/flask/ctx.py:475:    def pop(self, exc: BaseException | None = None) -> None:
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo/src/flask/ctx.py (lines 1-100)
+
+<details>
+<summary>100 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import contextvars
+4. import typing as t
+5. from functools import update_wrapper
+6. from types import TracebackType
+7. 
+8. from werkzeug.exceptions import HTTPException
+9. from werkzeug.routing import MapAdapter
+10. 
+11. from . import typing as ft
+12. from .globals import _cv_app
+13. from .helpers import _CollectErrors
+14. from .signals import appcontext_popped
+15. from .signals import appcontext_pushed
+16. 
+17. if t.TYPE_CHECKING:
+18.     import typing_extensions as te
+19.     from _typeshed.wsgi import WSGIEnvironment
+20. 
+21.     from .app import Flask
+22.     from .sessions import SessionMixin
+23.     from .wrappers import Request
+24. 
+25. 
+26. # a singleton sentinel value for parameter defaults
+27. _sentinel = object()
+28. 
+29. 
+30. class _AppCtxGlobals:
+31.     """A plain object. Used as a namespace for storing data during an
+32.     application context.
+33. 
+34.     Creating an app context automatically creates this object, which is
+35.     made available as the :data:`.g` proxy.
+36. 
+37.     .. describe:: 'key' in g
+38. 
+39.         Check whether an attribute is present.
+40. 
+41.         .. versionadded:: 0.10
+42. 
+43.     .. describe:: iter(g)
+44. 
+45.         Return an iterator over the attribute names.
+46. 
+47.         .. versionadded:: 0.10
+48.     """
+49. 
+50.     # Define attr methods to let mypy know this is a namespace object
+51.     # that has arbitrary attributes.
+52. 
+53.     def __getattr__(self, name: str) -> t.Any:
+54.         try:
+55.             return self.__dict__[name]
+56.         except KeyError:
+57.             raise AttributeError(name) from None
+58. 
+59.     def __setattr__(self, name: str, value: t.Any) -> None:
+60.         self.__dict__[name] = value
+61. 
+62.     def __delattr__(self, name: str) -> None:
+63.         try:
+64.             del self.__dict__[name]
+65.         except KeyError:
+66.             raise AttributeError(name) from None
+67. 
+68.     def get(self, name: str, default: t.Any | None = None) -> t.Any:
+69.         """Get an attribute by name, or a default value. Like
+70.         :meth:`dict.get`.
+71. 
+72.         :param name: Name of attribute to get.
+73.         :param default: Value to return if the attribute is not present.
+74. 
+75.         .. versionadded:: 0.10
+76.         """
+77.         return self.__dict__.get(name, default)
+78. 
+79.     def pop(self, name: str, default: t.Any = _sentinel) -> t.Any:
+80.         """Get and remove an attribute by name, optionally running a
+81.         registered cleanup callback. Like :meth:`dict.pop`.
+82. 
+83.         :param name: Name of attribute to pop.
+84.         :param default: Value to return if the attribute is not present,
+85.             instead of raising a ``KeyError``.
+86. 
+87.         .. versionadded:: 0.11
+88.         .. versionchanged:: 3.2
+89.             Triggers registered cleanup callbacks when popping resources.
+90.         """
+91.         # Run any registered cleanup callback for this resource
+92.         cleanups = self.__dict__.get('_cleanups')
+93.         if cleanups:
+94.             callback = cleanups.pop(name, None)
+95.         else:
+96.             callback = None
+97. 
+98.         value = self.__dict__.pop(name, default)
+99. 
+100.         if callback is not None:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo/src/flask/ctx.py (lines 100-130)
+
+<details>
+<summary>31 lines</summary>
+
+```
+100.         if callback is not None:
+101.             callback(value)
+102. 
+103.         return value
+104. 
+105.     def setdefault(self, name: str, default: t.Any = None) -> t.Any:
+106.         """Get the value of an attribute if it is present, otherwise
+107.         set and return a default value. Like :meth:`dict.setdefault`.
+108. 
+109.         :param name: Name of attribute to get.
+110.         :param default: Value to set and return if the attribute is not
+111.             present.
+112. 
+113.         .. versionadded:: 0.11
+114.         """
+115.         return self.__dict__.setdefault(name, default)
+116. 
+117.     def register_cleanup(self, name: str, callback: t.Callable[[t.Any], None]) -> None:
+118.         """Register a cleanup callback for a named resource. The callback
+119.         will be invoked with the resource value when :meth:`pop` is called
+120.         for the given name.
+121. 
+122.         :param name: Name of the resource attribute.
+123.         :param callback: A callable that accepts the resource value and
+124.             performs cleanup (e.g., closing a connection).
+125. 
+126.         .. versionadded:: 3.2
+127.         """
+128.         cleanups = self.__dict__.get('_cleanups')
+129.         if cleanups is None:
+130.             cleanups = {}
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### 💬 Copilot
+
+I can see the bug. On line 98, `self.__dict__.pop(name, default)` always passes the default (which is `_sentinel` when not provided), so `KeyError` is never raised. The fix is to only pass a default when one was explicitly provided.
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo/src/flask/ctx.py
+
+```
+File /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo/src/flask/ctx.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests:
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `bash`
+
+**Run tests to validate fix**
+
+$ docker exec bugbash-5d0469ab bash -c "cd /repo && python3 -m pytest tests/test_appctx.py::test_app_ctx_globals_methods -xvs"
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_appctx.py::test_app_ctx_globals_methods PASSED
+
+============================== 1 passed in 0.04s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### 💬 Copilot
+
+Test passes. Let me also verify the fix looks correct and show the diff:
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-flask-resource_cleanup_callbacks-api_contract-dd1e6a5b_claude-opus-4.6_g61kt7_7/repo && git diff
+
+<details>
+<summary>15 lines</summary>
+
+```diff
+diff --git a/src/flask/ctx.py b/src/flask/ctx.py
+index 5953493..641cbf9 100644
+--- a/src/flask/ctx.py
++++ b/src/flask/ctx.py
+@@ -95,7 +95,10 @@ class _AppCtxGlobals:
+         else:
+             callback = None
+ 
+-        value = self.__dict__.pop(name, default)
++        if default is _sentinel:
++            value = self.__dict__.pop(name)
++        else:
++            value = self.__dict__.pop(name, default)
+ 
+         if callback is not None:
+             callback(value)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### 💬 Copilot
+
+The fix is minimal and correct. The bug was that `g.pop('key')` (without a default) was passing the `_sentinel` object as a default to `dict.pop()`, which prevented `KeyError` from being raised on missing keys. Now it correctly calls `dict.pop(name)` without a default when none was provided, restoring the `dict.pop()` contract.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
